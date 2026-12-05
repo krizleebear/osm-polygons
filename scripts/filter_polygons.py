@@ -387,7 +387,19 @@ def process_feature(data, require_wikidata=False, country_code=None, relation_ce
 
     # Exclude non-administrative boundaries (protected_area, place, forest, political, census, historic, etc.)
     boundary_val = str(props.get("boundary", "")).strip().lower()
+    place_val = str(props.get("place", "")).strip().lower()
+    natural_val = str(props.get("natural", "")).strip().lower()
     if boundary_val == "disputed" and str(props.get("ISO3166-1", "")).strip().upper() == "PS":
+        props["boundary"] = "administrative"
+        boundary_val = "administrative"
+    # Some major islands (e.g. Canary Islands: Tenerife, Gran Canaria, Fuerteventura,
+    # La Gomera, El Hierro) carry boundary=political alongside place=island instead of
+    # boundary=administrative. Preserve these island polygons while still dropping
+    # non-island electoral/political boundaries below.
+    if boundary_val == "political" and (
+        place_val in ("island", "islet", "archipelago")
+        or natural_val in ("island", "islet")
+    ):
         props["boundary"] = "administrative"
         boundary_val = "administrative"
     if boundary_val not in ALLOWED_BOUNDARY_VALUES:
@@ -460,8 +472,6 @@ def process_feature(data, require_wikidata=False, country_code=None, relation_ce
     # Task 5: Synthesize admin_level for sub-municipal boundaries & place-based areas
     # (Rule 3 takes precedence over Rule 2)
     rel_type = str(props.get("type", "")).strip().lower()
-    place_val = str(props.get("place", "")).strip().lower()
-    natural_val = str(props.get("natural", "")).strip().lower()
     is_non_area_relation = (element_type == "relation" and rel_type and rel_type not in PLACE_RELATION_TYPES)
     if not is_non_area_relation and place_val in PLACE_TO_ADMIN_LEVEL and (not raw_level or raw_level == "None"):
         props["admin_level"] = PLACE_TO_ADMIN_LEVEL[place_val]

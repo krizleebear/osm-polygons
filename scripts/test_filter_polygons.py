@@ -601,6 +601,50 @@ class TestFilterPolygons(unittest.TestCase):
                 }))
                 self.assertIsNotNone(res)
 
+    def test_include_political_boundary_islands(self):
+        # Canary Islands (e.g. Tenerife, Gran Canaria) are tagged boundary=political + place=island
+        tenerife = feat({
+            "@type": "relation",
+            "@id": 2108882,
+            "type": "multipolygon",
+            "boundary": "political",
+            "place": "island",
+            "political_division": "insular_council",
+            "ref:nuts:3": "ES709",
+            "name": "Tenerife",
+        })
+        res_tf = process_feature(tenerife)
+        self.assertIsNotNone(res_tf)
+        self.assertEqual(res_tf["properties"]["boundary"], "administrative")
+        self.assertEqual(res_tf["properties"]["admin_level"], "7")
+        self.assertEqual(res_tf["properties"]["area_type"], "island")
+
+        gran_canaria = feat({
+            "@type": "relation",
+            "@id": 2214683,
+            "type": "multipolygon",
+            "boundary": "political",
+            "place": "island",
+            "political_division": "insular_council",
+            "land_area": "administrative",
+            "name": "Gran Canaria",
+        })
+        res_gc = process_feature(gran_canaria)
+        self.assertIsNotNone(res_gc)
+        self.assertEqual(res_gc["properties"]["boundary"], "administrative")
+        self.assertEqual(res_gc["properties"]["admin_level"], "7")
+        self.assertEqual(res_gc["properties"]["area_type"], "island")
+
+        # Non-island boundary=political (electoral constituency) must still be excluded
+        constituency = feat({
+            "@type": "relation",
+            "@id": 3146607,
+            "boundary": "political",
+            "admin_level": "9",
+            "name": "Deggendorf",
+        })
+        self.assertIsNone(process_feature(constituency))
+
 
 if __name__ == "__main__":
     unittest.main()
