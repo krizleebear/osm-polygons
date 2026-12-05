@@ -142,6 +142,13 @@ if [ -n "$CC_REMAP" ]; then
   echo "Remapped country_code '${OLD_CC}' -> '${NEW_CC}' in ${OUTPUT_PARQUET}"
 fi
 
+# Composite extract spatial filter: drop out-of-bounds islands/islets/polygons
+# pulled in by osmium extract --strategy=smart from shared archipelago/sea relations.
+python3 "${SCRIPT_DIR}/filter_composite_parquet.py" \
+  --country-code "$COUNTRY_CODE" \
+  --parquet "$OUTPUT_PARQUET" \
+  --row-group-size 5000
+
 # Multi-country composite extract splitting: assign sub-national polygons (L3+)
 # to their respective sovereign country via ISO3166-2 prefix or L2 spatial containment.
 MULTI_CCS=""

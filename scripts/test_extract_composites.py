@@ -166,7 +166,7 @@ class TestCompositeExtracts(unittest.TestCase):
         cmd = extract_composites.build_osmium_command("/tmp/cfg.json", "/tmp/in.osm.pbf")
         self.assertIn("--strategy=smart", cmd)
         self.assertIn("-S", cmd)
-        self.assertIn("types=multipolygon,boundary", cmd)
+        self.assertIn("types=boundary", cmd)
 
     def test_build_union_multipolygon_for_all_sources(self):
         expected_counts = {"guernsey-jersey": 2, "american-oceania": 3, "central-america": 18}
@@ -194,7 +194,7 @@ class TestCompositeExtracts(unittest.TestCase):
                 "extract",
                 "--strategy=smart",
                 "-S",
-                "types=multipolygon,boundary",
+                "types=boundary",
                 "--overwrite",
                 "-b",
                 "-2.75,49.38,-2.1,49.77",
@@ -214,7 +214,7 @@ class TestCompositeExtracts(unittest.TestCase):
                 "extract",
                 "--strategy=smart",
                 "-S",
-                "types=multipolygon,boundary",
+                "types=boundary",
                 "--overwrite",
                 "-p",
                 "/tmp/poly.geojson",

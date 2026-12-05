@@ -117,13 +117,13 @@ def build_osmium_config(extracts, out_dir, work_dir):
 
 
 def build_osmium_command(cfg_path, input_pbf):
-    """Return the osmium extract command preserving boundary/multipolygon relations."""
+    """Return the osmium extract command preserving boundary relations."""
     return [
         "osmium",
         "extract",
         "--strategy=smart",
         "-S",
-        "types=multipolygon,boundary",
+        "types=boundary",
         "--overwrite",
         "-c",
         cfg_path,
@@ -140,7 +140,7 @@ def build_single_extract_command(input_pbf, out_path, bbox=None, polygon_path=No
         "extract",
         "--strategy=smart",
         "-S",
-        "types=multipolygon,boundary",
+        "types=boundary",
         "--overwrite",
     ]
     if bbox is not None:

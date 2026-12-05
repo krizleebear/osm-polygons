@@ -74,6 +74,11 @@ sed -e "s|__COUNTRY_CODE__|${COUNTRY_CODE}|g" \
 
 duckdb < "$TMP_SQL"
 
+python3 "${SCRIPT_DIR}/filter_composite_parquet.py" \
+  --country-code "$COUNTRY_CODE" \
+  --parquet "$OUTPUT_PARQUET" \
+  --row-group-size 50000
+
 MULTI_CCS=""
 case "$COUNTRY_CODE" in
   AE) MULTI_CCS="'AE','SA','QA','KW','OM','BH'" ;;
