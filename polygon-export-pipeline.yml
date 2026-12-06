@@ -2198,6 +2198,32 @@ stages:
           cat release-notes.md
 
     - task: GitHubRelease@1
+      displayName: 'Create GitHub Release (Companion Layers)'
+      condition: and(succeeded(), ${{ eq(parameters.publishGitHubRelease, true) }})
+      inputs:
+        gitHubConnection: '3c34db30-d57b-42e2-a970-857bd932c6c0'
+        repositoryName: '$(Build.Repository.Name)'
+        action: 'create'
+        target: '$(Build.SourceVersion)'
+        tagSource: 'userSpecifiedTag'
+        tag: '$(RELEASE_TAG)-layers'
+        title: '$(RELEASE_TITLE) — Companion Layers (Facilities, Landuse, Postal Codes)'
+        isPreRelease: true
+        releaseNotesSource: 'inline'
+        releaseNotesInline: |
+          Companion GeoParquet layers for $(RELEASE_TAG) (split into a separate pre-release to stay within GitHub's 1,000-asset-per-release limit):
+          - `osm-facilities-{CC}.parquet`
+          - `osm-landuse-{CC}.parquet`
+          - `osm-postal-codes-{CC}.parquet`
+
+          Primary administrative boundaries (`admin-polygons-{CC}.parquet`), place nodes (`osm-places-{CC}.parquet`), and `index.json` are published under [`$(RELEASE_TAG)`](https://github.com/$(Build.Repository.Name)/releases/tag/$(RELEASE_TAG)).
+        assets: |
+          $(System.DefaultWorkingDirectory)/release-assets/osm-facilities-*.parquet
+          $(System.DefaultWorkingDirectory)/release-assets/osm-landuse-*.parquet
+          $(System.DefaultWorkingDirectory)/release-assets/osm-postal-codes-*.parquet
+        assetUploadMode: 'delete'
+
+    - task: GitHubRelease@1
       displayName: 'Create GitHub Release'
       condition: and(succeeded(), ${{ eq(parameters.publishGitHubRelease, true) }})
       inputs:
@@ -2208,10 +2234,12 @@ stages:
         tagSource: 'userSpecifiedTag'
         tag: '$(RELEASE_TAG)'
         title: '$(RELEASE_TITLE)'
+        isPreRelease: false
         releaseNotesSource: 'filePath'
         releaseNotesFilePath: '$(System.DefaultWorkingDirectory)/release-notes.md'
         assets: |
-          $(System.DefaultWorkingDirectory)/release-assets/*.parquet
+          $(System.DefaultWorkingDirectory)/release-assets/admin-polygons-*.parquet
+          $(System.DefaultWorkingDirectory)/release-assets/osm-places-*.parquet
           $(System.DefaultWorkingDirectory)/release-assets/index.json
           $(System.DefaultWorkingDirectory)/release-assets/admin-levels-summary.md
           $(System.DefaultWorkingDirectory)/release-assets/admin-levels-summary.json
