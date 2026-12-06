@@ -2234,7 +2234,6 @@ stages:
         tagSource: 'userSpecifiedTag'
         tag: '$(RELEASE_TAG)'
         title: '$(RELEASE_TITLE)'
-        isPreRelease: false
         releaseNotesSource: 'filePath'
         releaseNotesFilePath: '$(System.DefaultWorkingDirectory)/release-notes.md'
         assets: |
