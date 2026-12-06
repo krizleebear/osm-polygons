@@ -16,14 +16,14 @@ HAS_DUCKDB = shutil.which("duckdb") is not None
 
 
 class TestFilterCompositeParquetUnit(unittest.TestCase):
-    def test_load_composite_extracts_by_cc_contains_all_23_extracts(self):
+    def test_load_composite_extracts_by_cc_contains_all_25_extracts(self):
         by_cc = filter_composite_parquet.load_composite_extracts_by_cc(CONFIG_PATH)
-        self.assertEqual(len(by_cc), 23)
-        for cc in ("GG", "JE", "AS", "GU", "MP", "AI", "SX", "MF", "VG", "TT"):
+        self.assertEqual(len(by_cc), 25)
+        for cc in ("GG", "JE", "AS", "GU", "MP", "AI", "SX", "MF", "VG", "TT", "BQ", "PM"):
             self.assertIn(cc, by_cc)
         self.assertNotIn("DE", by_cc)
 
-    def test_build_extract_geojson_for_bbox_and_polygon(self):
+    def test_build_extract_geojson_for_bbox_bboxes_and_polygon(self):
         by_cc = filter_composite_parquet.load_composite_extracts_by_cc(CONFIG_PATH)
         gg_geo = json.loads(filter_composite_parquet.build_extract_geojson(by_cc["GG"]))
         self.assertEqual(gg_geo["type"], "Polygon")
@@ -32,6 +32,10 @@ class TestFilterCompositeParquetUnit(unittest.TestCase):
         sx_geo = json.loads(filter_composite_parquet.build_extract_geojson(by_cc["SX"]))
         self.assertEqual(sx_geo["type"], "Polygon")
         self.assertEqual(sx_geo["coordinates"][0][0], sx_geo["coordinates"][0][-1])
+
+        bq_geo = json.loads(filter_composite_parquet.build_extract_geojson(by_cc["BQ"]))
+        self.assertEqual(bq_geo["type"], "MultiPolygon")
+        self.assertEqual(len(bq_geo["coordinates"]), 2)
 
     def test_build_filter_predicate_variants(self):
         pred_admin = filter_composite_parquet.build_filter_predicate(

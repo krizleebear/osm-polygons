@@ -33,26 +33,44 @@ def load_source_extracts(config_path, source_id):
     return extracts
 
 
-def ring_from_extract(ext):
-    """Return a closed polygon ring for an extract's bbox or polygon."""
+def _ring_from_bbox(bbox, region):
+    """Convert a 4-element [minx, miny, maxx, maxy] bbox into a closed ring."""
+    if not isinstance(bbox, list) or len(bbox) != 4:
+        raise ValueError(f"Invalid bbox for '{region}': {bbox}")
+    minx, miny, maxx, maxy = bbox
+    return [
+        [minx, miny],
+        [maxx, miny],
+        [maxx, maxy],
+        [minx, maxy],
+        [minx, miny],
+    ]
+
+
+def rings_from_extract(ext):
+    """Return a list of closed polygon rings for an extract's bbox, bboxes, or polygon."""
+    region = ext.get("region")
     if "bbox" in ext:
-        bbox = ext["bbox"]
-        if not isinstance(bbox, list) or len(bbox) != 4:
-            raise ValueError(f"Invalid bbox for '{ext.get('region')}': {bbox}")
-        minx, miny, maxx, maxy = bbox
-        return [
-            [minx, miny],
-            [maxx, miny],
-            [maxx, maxy],
-            [minx, maxy],
-            [minx, miny],
-        ]
+        return [_ring_from_bbox(ext["bbox"], region)]
+    if "bboxes" in ext:
+        bboxes = ext["bboxes"]
+        if not isinstance(bboxes, list) or not bboxes:
+            raise ValueError(f"Invalid bboxes list for '{region}': {bboxes}")
+        return [_ring_from_bbox(b, region) for b in bboxes]
     if "polygon" in ext:
         ring = ext["polygon"]
         if not isinstance(ring, list) or len(ring) < 4 or ring[0] != ring[-1]:
-            raise ValueError(f"Invalid closed polygon ring for '{ext.get('region')}'")
-        return ring
-    raise ValueError(f"Extract '{ext.get('region')}' must specify either 'bbox' or 'polygon'.")
+            raise ValueError(f"Invalid closed polygon ring for '{region}'")
+        return [ring]
+    raise ValueError(f"Extract '{region}' must specify 'bbox', 'bboxes', or 'polygon'.")
+
+
+def ring_from_extract(ext):
+    """Return a single closed polygon ring for an extract's bbox or polygon."""
+    rings = rings_from_extract(ext)
+    if len(rings) != 1:
+        raise ValueError(f"Extract '{ext.get('region')}' has {len(rings)} rings; expected 1.")
+    return rings[0]
 
 
 def build_union_multipolygon(extracts):
@@ -62,20 +80,21 @@ def build_union_multipolygon(extracts):
         "properties": {"name": "composite-union"},
         "geometry": {
             "type": "MultiPolygon",
-            "coordinates": [[ring_from_extract(ext)] for ext in extracts],
+            "coordinates": [[ring] for ext in extracts for ring in rings_from_extract(ext)],
         },
     }
 
 
-def _write_polygon_geojson(path, region, ring):
-    """Write a single-ring Polygon GeoJSON Feature to path."""
+def _write_polygon_geojson(path, region, rings):
+    """Write a Polygon or MultiPolygon GeoJSON Feature to path."""
+    if len(rings) == 1:
+        geometry = {"type": "Polygon", "coordinates": [rings[0]]}
+    else:
+        geometry = {"type": "MultiPolygon", "coordinates": [[r] for r in rings]}
     geojson_obj = {
         "type": "Feature",
         "properties": {"region": region},
-        "geometry": {
-            "type": "Polygon",
-            "coordinates": [ring],
-        },
+        "geometry": geometry,
     }
     with open(path, "w", encoding="utf-8") as gfh:
         json.dump(geojson_obj, gfh)
@@ -100,16 +119,16 @@ def build_osmium_config(extracts, out_dir, work_dir):
             if not isinstance(bbox, list) or len(bbox) != 4:
                 raise ValueError(f"Invalid bbox for '{region}': {bbox}")
             entry["bbox"] = bbox
-        elif "polygon" in ext:
-            ring = ring_from_extract(ext)
+        elif "bboxes" in ext or "polygon" in ext:
+            rings = rings_from_extract(ext)
             geojson_path = os.path.abspath(os.path.join(work_dir, f"{region}.geojson"))
-            _write_polygon_geojson(geojson_path, region, ring)
+            _write_polygon_geojson(geojson_path, region, rings)
             entry["polygon"] = {
                 "file_name": geojson_path,
                 "file_type": "geojson",
             }
         else:
-            raise ValueError(f"Extract '{region}' must specify either 'bbox' or 'polygon'.")
+            raise ValueError(f"Extract '{region}' must specify 'bbox', 'bboxes', or 'polygon'.")
 
         osmium_extracts.append(entry)
 

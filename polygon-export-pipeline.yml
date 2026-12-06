@@ -767,6 +767,18 @@ stages:
           OSM_REGION: 'turks-and-caicos-islands'
           PBF_URL: ''
           COUNTRY_CODE: 'TC'
+        bonaire-sint-eustatius-saba:
+          OSM_REGION: 'bonaire-sint-eustatius-saba'
+          PBF_URL: ''
+          COUNTRY_CODE: 'BQ'
+        bermuda:
+          OSM_REGION: 'bermuda'
+          PBF_URL: 'https://download.geofabrik.de/europe/united-kingdom/bermuda/bermuda-latest.osm.pbf'
+          COUNTRY_CODE: 'BM'
+        saint-pierre-et-miquelon:
+          OSM_REGION: 'saint-pierre-et-miquelon'
+          PBF_URL: ''
+          COUNTRY_CODE: 'PM'
         greenland:
           OSM_REGION: 'greenland'
           PBF_URL: 'https://download.geofabrik.de/north-america/greenland/greenland-latest.osm.pbf'
@@ -803,6 +815,10 @@ stages:
           OSM_REGION: 'ecuador'
           PBF_URL: 'https://download.geofabrik.de/south-america/ecuador/ecuador-latest.osm.pbf'
           COUNTRY_CODE: 'EC'
+        falklands:
+          OSM_REGION: 'falklands'
+          PBF_URL: 'https://download.geofabrik.de/europe/united-kingdom/falklands/falklands-latest.osm.pbf'
+          COUNTRY_CODE: 'FK'
         guyana:
           OSM_REGION: 'guyana'
           PBF_URL: 'https://download.geofabrik.de/south-america/guyana/guyana-latest.osm.pbf'
@@ -992,6 +1008,10 @@ stages:
           OSM_REGION: 'slovenia'
           PBF_URL: 'https://download.geofabrik.de/europe/slovenia/slovenia-latest.osm.pbf'
           COUNTRY_CODE: 'SI'
+        svalbard-janmayen:
+          OSM_REGION: 'svalbard-janmayen'
+          PBF_URL: 'https://download.geofabrik.de/europe/norway/svalbard-janmayen/svalbard-janmayen-latest.osm.pbf'
+          COUNTRY_CODE: 'SJ'
         spain:
           OSM_REGION: 'spain'
           PBF_URL: 'https://download.geofabrik.de/europe/spain/spain-latest.osm.pbf'
@@ -1316,7 +1336,7 @@ stages:
         # Longest-running continents/regions prioritized first to maximize parallel throughput
         europe:
           CONTINENT: 'europe'
-          REGIONS: 'albania andorra austria azores belarus belgium bosnia-herzegovina bulgaria canary-islands croatia cyprus czech-republic denmark estonia faroe-islands finland france guadeloupe martinique guyane reunion mayotte georgia germany great-britain greece guernsey hungary iceland ireland-and-northern-ireland isle-of-man italy jersey kosovo latvia liechtenstein lithuania luxembourg macedonia malta moldova monaco montenegro netherlands norway poland portugal romania serbia slovakia slovenia spain sweden switzerland ukraine'
+          REGIONS: 'albania andorra austria azores belarus belgium bosnia-herzegovina bulgaria canary-islands croatia cyprus czech-republic denmark estonia faroe-islands finland france guadeloupe martinique guyane reunion mayotte georgia germany great-britain greece guernsey hungary iceland ireland-and-northern-ireland isle-of-man italy jersey kosovo latvia liechtenstein lithuania luxembourg macedonia malta moldova monaco montenegro netherlands norway poland portugal romania serbia slovakia slovenia spain svalbard-janmayen sweden switzerland ukraine'
           ARTIFACT_PATTERNS: |
             *-albania/**
             *-andorra/**
@@ -1370,6 +1390,7 @@ stages:
             *-slovakia/**
             *-slovenia/**
             *-spain/**
+            *-svalbard-janmayen/**
             *-sweden/**
             *-switzerland/**
             *-ukraine/**
@@ -1485,7 +1506,7 @@ stages:
           ARTIFACT_PATTERNS: '*-canada/**'
         south_america:
           CONTINENT: 'south-america'
-          REGIONS: 'argentina bolivia brazil chile colombia ecuador guyana paraguay peru suriname uruguay venezuela'
+          REGIONS: 'argentina bolivia brazil chile colombia ecuador falklands guyana paraguay peru suriname uruguay venezuela'
           ARTIFACT_PATTERNS: |
             *-argentina/**
             *-bolivia/**
@@ -1493,6 +1514,7 @@ stages:
             *-chile/**
             *-colombia/**
             *-ecuador/**
+            *-falklands/**
             *-guyana/**
             *-paraguay/**
             *-peru/**
@@ -1533,7 +1555,7 @@ stages:
             *-wallis-et-futuna/**
         central_america:
           CONTINENT: 'central-america'
-          REGIONS: 'anguilla antigua-and-barbuda aruba bahamas barbados belize british-virgin-islands cayman-islands costa-rica cuba curacao dominica el-salvador grenada guatemala haiti-and-domrep honduras jamaica montserrat nicaragua panama saint-barthelemy saint-kitts-and-nevis saint-lucia saint-martin saint-vincent-and-the-grenadines sint-maarten trinidad-and-tobago turks-and-caicos-islands'
+          REGIONS: 'anguilla antigua-and-barbuda aruba bahamas barbados belize bonaire-sint-eustatius-saba british-virgin-islands cayman-islands costa-rica cuba curacao dominica el-salvador grenada guatemala haiti-and-domrep honduras jamaica montserrat nicaragua panama saint-barthelemy saint-kitts-and-nevis saint-lucia saint-martin saint-vincent-and-the-grenadines sint-maarten trinidad-and-tobago turks-and-caicos-islands'
           ARTIFACT_PATTERNS: |
             *-anguilla/**
             *-antigua-and-barbuda/**
@@ -1541,6 +1563,7 @@ stages:
             *-bahamas/**
             *-barbados/**
             *-belize/**
+            *-bonaire-sint-eustatius-saba/**
             *-british-virgin-islands/**
             *-cayman-islands/**
             *-costa-rica/**
@@ -1566,11 +1589,13 @@ stages:
             *-turks-and-caicos-islands/**
         north_america:
           CONTINENT: 'north-america'
-          REGIONS: 'greenland mexico puerto-rico us-virgin-islands'
+          REGIONS: 'bermuda greenland mexico puerto-rico saint-pierre-et-miquelon us-virgin-islands'
           ARTIFACT_PATTERNS: |
+            *-bermuda/**
             *-greenland/**
             *-mexico/**
             *-puerto-rico/**
+            *-saint-pierre-et-miquelon/**
             *-us-virgin-islands/**
     steps:
     - task: Bash@3

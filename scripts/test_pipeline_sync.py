@@ -71,8 +71,8 @@ class TestPipelineSyncAndUrls(unittest.TestCase):
         ex_pairs = parse_region_url_pairs(self.export_text)
         derived_regions, sources = validate_geofabrik_urls.load_composite_config(COMPOSITES_JSON)
 
-        self.assertGreaterEqual(len(dl_pairs), 197)
-        self.assertEqual(len(derived_regions), 23)
+        self.assertGreaterEqual(len(dl_pairs), 200)
+        self.assertEqual(len(derived_regions), 25)
         self.assertEqual(len(dl_pairs), len({r for r, _ in dl_pairs}), "Duplicate region in osm-download-pipeline.yml")
         self.assertEqual(len(ex_pairs), len({r for r, _ in ex_pairs}), "Duplicate region in polygon-export-pipeline.yml")
 
@@ -80,7 +80,7 @@ class TestPipelineSyncAndUrls(unittest.TestCase):
         ex_map = dict(ex_pairs)
         self.assertEqual(set(dl_map.keys()) & derived_regions, set())
         self.assertEqual(set(dl_map.keys()) | derived_regions, set(ex_map.keys()))
-        self.assertGreaterEqual(len(ex_map), 220)
+        self.assertGreaterEqual(len(ex_map), 225)
 
         for reg, dl_url in dl_map.items():
             self.assertEqual(

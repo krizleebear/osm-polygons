@@ -22,17 +22,8 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_PATH = os.path.join(REPO_ROOT, "scripts", "composite-extracts.json")
 
 
-def _ring_from_extract(ext):
-    if "bbox" in ext:
-        minx, miny, maxx, maxy = ext["bbox"]
-        return [
-            [minx, miny],
-            [maxx, miny],
-            [maxx, maxy],
-            [minx, maxy],
-            [minx, miny],
-        ]
-    return ext["polygon"]
+def _rings_from_extract(ext):
+    return extract_composites.rings_from_extract(ext)
 
 
 def _segments(ring):
@@ -97,10 +88,10 @@ class TestCompositeExtracts(unittest.TestCase):
             cls.config = json.load(fh)
         cls.sources = cls.config["sources"]
 
-    def test_expected_sources_and_23_unique_extracts(self):
+    def test_expected_sources_and_unique_extracts(self):
         self.assertEqual(
             set(self.sources.keys()),
-            {"guernsey-jersey", "american-oceania", "central-america"},
+            {"guernsey-jersey", "american-oceania", "central-america", "canada"},
         )
         all_extracts = []
         for src_id, info in self.sources.items():
@@ -108,7 +99,7 @@ class TestCompositeExtracts(unittest.TestCase):
             for ext in info["extracts"]:
                 all_extracts.append((src_id, ext))
 
-        self.assertEqual(len(all_extracts), 23)
+        self.assertEqual(len(all_extracts), 25)
         regions = [ext["region"] for _, ext in all_extracts]
         ccs = [ext["country_code"] for _, ext in all_extracts]
         self.assertEqual(len(regions), len(set(regions)), "Duplicate region in composite-extracts.json")
@@ -122,16 +113,24 @@ class TestCompositeExtracts(unittest.TestCase):
                     minx, miny, maxx, maxy = ext["bbox"]
                     self.assertLess(minx, maxx, ext["region"])
                     self.assertLess(miny, maxy, ext["region"])
+                elif "bboxes" in ext:
+                    for b in ext["bboxes"]:
+                        minx, miny, maxx, maxy = b
+                        self.assertLess(minx, maxx, ext["region"])
+                        self.assertLess(miny, maxy, ext["region"])
                 else:
                     ring = ext["polygon"]
                     self.assertGreaterEqual(len(ring), 4, ext["region"])
                     self.assertEqual(ring[0], ring[-1], f"Unclosed polygon for {ext['region']}")
-                items.append((ext["region"], _ring_from_extract(ext)))
+                for ring in _rings_from_extract(ext):
+                    items.append((ext["region"], ring))
 
         for i in range(len(items)):
             reg_a, ring_a = items[i]
             for j in range(i + 1, len(items)):
                 reg_b, ring_b = items[j]
+                if reg_a == reg_b:
+                    continue
                 self.assertFalse(
                     _rings_interior_overlap(ring_a, ring_b),
                     f"Interior overlap detected between '{reg_a}' and '{reg_b}'",
@@ -169,7 +168,7 @@ class TestCompositeExtracts(unittest.TestCase):
         self.assertIn("types=boundary", cmd)
 
     def test_build_union_multipolygon_for_all_sources(self):
-        expected_counts = {"guernsey-jersey": 2, "american-oceania": 3, "central-america": 18}
+        expected_counts = {"guernsey-jersey": 2, "american-oceania": 3, "central-america": 20, "canada": 1}
         for src_id, expected_count in expected_counts.items():
             extracts = self.sources[src_id]["extracts"]
             union = extract_composites.build_union_multipolygon(extracts)

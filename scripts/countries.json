@@ -299,6 +299,13 @@
       3
     ]
   },
+  "BM": {
+    "continent": "north-america",
+    "name": "Bermuda",
+    "levels": [
+      3
+    ]
+  },
   "BN": {
     "continent": "asia",
     "name": "Brunei",
@@ -323,6 +330,13 @@
       9,
       10,
       11
+    ]
+  },
+  "BQ": {
+    "continent": "central-america",
+    "name": "Caribbean Netherlands",
+    "levels": [
+      3
     ]
   },
   "BR": {
@@ -827,6 +841,13 @@
       11
     ]
   },
+  "FK": {
+    "continent": "south-america",
+    "name": "Falkland Islands",
+    "levels": [
+      3
+    ]
+  },
   "FM": {
     "continent": "australia-oceania",
     "name": "Micronesia",
@@ -939,6 +960,13 @@
       9,
       10,
       11
+    ]
+  },
+  "GI": {
+    "continent": "europe",
+    "name": "Gibraltar",
+    "levels": [
+      3
     ]
   },
   "GL": {
@@ -2349,6 +2377,13 @@
       11
     ]
   },
+  "SJ": {
+    "continent": "europe",
+    "name": "Svalbard and Jan Mayen",
+    "levels": [
+      3
+    ]
+  },
   "SK": {
     "continent": "europe",
     "name": "Slovakia",
@@ -2377,6 +2412,14 @@
       9,
       10,
       11
+    ]
+  },
+  "SM": {
+    "continent": "europe",
+    "name": "San Marino",
+    "levels": [
+      2,
+      8
     ]
   },
   "SN": {
@@ -2733,6 +2776,13 @@
       9,
       10,
       11
+    ]
+  },
+  "VA": {
+    "continent": "europe",
+    "name": "Vatican City",
+    "levels": [
+      2
     ]
   },
   "VC": {

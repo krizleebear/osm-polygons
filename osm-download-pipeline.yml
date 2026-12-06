@@ -425,6 +425,9 @@ jobs:
         PBF_URL: 'https://download.geofabrik.de/central-america/panama/panama-latest.osm.pbf'
 
       # ── North America ─────────────────────────────────────────────────────────
+      bermuda:
+        OSM_REGION: 'bermuda'
+        PBF_URL: 'https://download.geofabrik.de/europe/united-kingdom/bermuda/bermuda-latest.osm.pbf'
       canada:
         OSM_REGION: 'canada'
         PBF_URL: 'https://download.geofabrik.de/north-america/canada/canada-latest.osm.pbf'
@@ -463,6 +466,9 @@ jobs:
       ecuador:
         OSM_REGION: 'ecuador'
         PBF_URL: 'https://download.geofabrik.de/south-america/ecuador/ecuador-latest.osm.pbf'
+      falklands:
+        OSM_REGION: 'falklands'
+        PBF_URL: 'https://download.geofabrik.de/europe/united-kingdom/falklands/falklands-latest.osm.pbf'
       guyana:
         OSM_REGION: 'guyana'
         PBF_URL: 'https://download.geofabrik.de/south-america/guyana/guyana-latest.osm.pbf'
@@ -615,6 +621,9 @@ jobs:
       spain:
         OSM_REGION: 'spain'
         PBF_URL: 'https://download.geofabrik.de/europe/spain/spain-latest.osm.pbf'
+      svalbard-janmayen:
+        OSM_REGION: 'svalbard-janmayen'
+        PBF_URL: 'https://download.geofabrik.de/europe/norway/svalbard-janmayen/svalbard-janmayen-latest.osm.pbf'
       sweden:
         OSM_REGION: 'sweden'
         PBF_URL: 'https://download.geofabrik.de/europe/sweden/sweden-latest.osm.pbf'
@@ -848,7 +857,7 @@ jobs:
 - template: templates/extract-composite-job.yml
   parameters:
     jobName: 'extract_caribbean'
-    displayName: 'Extract Caribbean Islands from central-america (18 territories/states)'
+    displayName: 'Extract Caribbean Islands from central-america (19 territories/states)'
     sourceId: 'central-america'
     pbfUrl: 'https://download.geofabrik.de/central-america/central-america-latest.osm.pbf'
     regions:
@@ -870,4 +879,14 @@ jobs:
     - british-virgin-islands
     - anguilla
     - montserrat
+    - bonaire-sint-eustatius-saba
+
+- template: templates/extract-composite-job.yml
+  parameters:
+    jobName: 'extract_canada'
+    displayName: 'Extract Saint Pierre and Miquelon (PM) from canada'
+    sourceId: 'canada'
+    pbfUrl: 'https://download.geofabrik.de/north-america/canada/canada-latest.osm.pbf'
+    regions:
+    - saint-pierre-et-miquelon
 

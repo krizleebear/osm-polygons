@@ -158,6 +158,8 @@ case "$COUNTRY_CODE" in
   HT) MULTI_CCS="'HT','DO'" ;;
   SN) MULTI_CCS="'SN','GM'" ;;
   IL) MULTI_CCS="'IL','PS'" ;;
+  IT) MULTI_CCS="'IT','SM','VA'" ;;
+  ES) MULTI_CCS="'ES','GI'" ;;
 esac
 
 if [ -n "$MULTI_CCS" ]; then

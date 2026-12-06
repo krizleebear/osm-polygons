@@ -20,7 +20,7 @@ import subprocess
 import sys
 import tempfile
 
-from extract_composites import ring_from_extract
+from extract_composites import rings_from_extract
 from merge_country_parquets import sql_quote
 
 DEFAULT_CONFIG_PATH = os.path.join(
@@ -45,8 +45,11 @@ def load_composite_extracts_by_cc(config_path: str) -> dict[str, dict]:
 
 
 def build_extract_geojson(ext: dict) -> str:
-    """Return a GeoJSON Polygon string for an extract's bbox or polygon."""
-    return json.dumps({"type": "Polygon", "coordinates": [ring_from_extract(ext)]})
+    """Return a GeoJSON Polygon or MultiPolygon string for an extract's bbox, bboxes, or polygon."""
+    rings = rings_from_extract(ext)
+    if len(rings) == 1:
+        return json.dumps({"type": "Polygon", "coordinates": [rings[0]]})
+    return json.dumps({"type": "MultiPolygon", "coordinates": [[r] for r in rings]})
 
 
 def _run_duckdb_json(query: str) -> list[dict]:
