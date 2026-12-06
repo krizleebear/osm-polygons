@@ -182,6 +182,31 @@ class TestCompositeExtracts(unittest.TestCase):
                 self.assertGreaterEqual(len(ring), 4)
                 self.assertEqual(ring[0], ring[-1])
 
+    def test_build_simple_preclip_command_and_pad_bbox(self):
+        padded = extract_composites.pad_bbox([-56.45, 46.72, -56.05, 47.16], pad_deg=0.5)
+        self.assertEqual(padded, [-56.95, 46.22, -55.55, 47.66])
+        self.assertEqual(
+            extract_composites.pad_bbox([-179.9, -89.8, 179.9, 89.8], pad_deg=0.5),
+            [-180.0, -90.0, 180.0, 90.0],
+        )
+        cmd = extract_composites.build_simple_preclip_command(
+            "/tmp/in.osm.pbf", "/tmp/staging.osm.pbf", padded
+        )
+        self.assertEqual(
+            cmd,
+            [
+                "osmium",
+                "extract",
+                "--strategy=simple",
+                "--overwrite",
+                "-b",
+                "-56.95,46.22,-55.55,47.66",
+                "-o",
+                "/tmp/staging.osm.pbf",
+                "/tmp/in.osm.pbf",
+            ],
+        )
+
     def test_build_single_extract_command_bbox_and_polygon(self):
         bbox_cmd = extract_composites.build_single_extract_command(
             "/tmp/in.osm.pbf", "/tmp/out.osm.pbf", bbox=[-2.75, 49.38, -2.10, 49.77]

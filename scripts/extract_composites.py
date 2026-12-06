@@ -150,6 +150,32 @@ def build_osmium_command(cfg_path, input_pbf):
     ]
 
 
+def pad_bbox(bbox, pad_deg=0.5):
+    """Expand a [minx, miny, maxx, maxy] bbox by pad_deg, clamped to WGS84 bounds."""
+    minx, miny, maxx, maxy = bbox
+    return [
+        max(-180.0, minx - pad_deg),
+        max(-90.0, miny - pad_deg),
+        min(180.0, maxx + pad_deg),
+        min(90.0, maxy + pad_deg),
+    ]
+
+
+def build_simple_preclip_command(input_pbf, out_path, bbox):
+    """Return a single-pass `--strategy=simple` osmium extract command for fast pre-clipping."""
+    return [
+        "osmium",
+        "extract",
+        "--strategy=simple",
+        "--overwrite",
+        "-b",
+        ",".join(str(v) for v in bbox),
+        "-o",
+        out_path,
+        input_pbf,
+    ]
+
+
 def build_single_extract_command(input_pbf, out_path, bbox=None, polygon_path=None):
     """Return a single-target osmium extract command (bounded to ~3.2 GB RAM)."""
     if (bbox is None) == (polygon_path is None):
@@ -218,10 +244,23 @@ def main(argv=None):
         if len(extracts) == 1:
             ext = extracts[0]
             region, out_path = expected_outputs[0]
-            print(f"[INFO] Extracting single region '{region}' from '{args.source}'...", flush=True)
             if "bbox" in ext:
-                cmd = build_single_extract_command(args.input_pbf, out_path, bbox=ext["bbox"])
+                padded_bbox = pad_bbox(ext["bbox"], pad_deg=0.5)
+                staging_pbf = os.path.abspath(os.path.join(tmp_dir, "staging.osm.pbf"))
+                print(
+                    f"[INFO] Stage 1/2: 1-pass simple pre-clip for '{region}' (padded bbox {padded_bbox})...",
+                    flush=True,
+                )
+                stage1_cmd = build_simple_preclip_command(args.input_pbf, staging_pbf, padded_bbox)
+                rc = _run_osmium(stage1_cmd, f"'{args.source}' ({region}) stage 1 pre-clip")
+                if rc != 0:
+                    return rc
+                staging_mb = os.path.getsize(staging_pbf) / (1024.0 * 1024.0)
+                print(f"[INFO] Stage 1/2 complete: staging PBF is {staging_mb:.1f} MiB", flush=True)
+                print(f"[INFO] Stage 2/2: Smart boundary extract for '{region}'...", flush=True)
+                cmd = build_single_extract_command(staging_pbf, out_path, bbox=ext["bbox"])
             else:
+                print(f"[INFO] Extracting single region '{region}' from '{args.source}'...", flush=True)
                 poly_path = os.path.abspath(os.path.join(tmp_dir, f"{region}.geojson"))
                 cmd = build_single_extract_command(args.input_pbf, out_path, polygon_path=poly_path)
             rc = _run_osmium(cmd, f"'{args.source}' ({region})")
