@@ -1,6 +1,6 @@
 # OSM polygon export pipeline
 # Exports polygons of localities to geoJSON streams.
-name: v3.8.$(Date:yyyyMMdd)$(Rev:.r)
+name: v4.0.$(Date:yyyyMMdd)$(Rev:.r)
 
 resources:
   containers:
@@ -27,11 +27,11 @@ parameters:
   type: boolean
   default: true
 - name: releaseTag
-  displayName: 'GitHub Release Tag (use "auto" for build number e.g. v3.8.20261018.1)'
+  displayName: 'GitHub Release Tag (use "auto" for build number e.g. v4.0.20261206.1)'
   type: string
   default: 'auto'
 - name: releaseTitle
-  displayName: 'GitHub Release Title (use "auto" for tag name e.g. v3.8.20261018.1)'
+  displayName: 'GitHub Release Title (use "auto" for tag name e.g. v4.0.20261206.1)'
   type: string
   default: 'auto'
 - name: isDraft
@@ -2124,9 +2124,10 @@ stages:
           - **100% Topologically Consistent (0% Border-Bleeding):** Exact boundaries without simplification artifacts.
           - **OGC GeoParquet 1.1 Specification:** Native WGS84 (\`OGC:CRS84\`) geometry with ZSTD compression and spatial bounding-box indexing.
           - **OSM Place-Nodes Companion Dataset (\`osm-places-{CC}.parquet\`):** Full coverage of point features for villages, hamlets, quarters, and suburbs.
-          - **OSM Facilities Companion Dataset (\`osm-facilities-{CC}.parquet\`):** Critical infrastructure, facility footprints, and navigational access points (motorways with heading order, junctions, service areas, airports, shopping malls, universities, hospitals, stadiums, train stations, exhibition centres, theme parks, zoos, ferry terminals, building entrances, gates, barriers, parking entrances, and emergency ward entrances).
-          - **OSM Landuse Companion Dataset (\`osm-landuse-{CC}.parquet\`):** Built-up residential, commercial, retail, farmyard, and settlement landuse polygons for settlement synthesis and fine-grained spatial coverage.
-          - **OSM Postal Codes Companion Dataset (\`osm-postal-codes-{CC}.parquet\`):** Dedicated \`boundary=postal_code\` polygon boundaries with exact geodesic ellipsoidal area (\`area_m2\`) and bounded Hilbert spatial clustering.
+          - **Companion Layers Pre-Release ([\`$(RELEASE_TAG)-layers\`](https://github.com/$(Build.Repository.Name)/releases/tag/$(RELEASE_TAG)-layers)):** Due to GitHub's 1,000-asset-per-release limit, the following layers are published on the companion \`$(RELEASE_TAG)-layers\` pre-release tag:
+            - \`osm-facilities-{CC}.parquet\` — Critical infrastructure, facility footprints, and navigational access points.
+            - \`osm-landuse-{CC}.parquet\` — Built-up residential, commercial, retail, farmyard, and settlement landuse polygons.
+            - \`osm-postal-codes-{CC}.parquet\` — Dedicated \`boundary=postal_code\` polygon boundaries with exact geodesic ellipsoidal area (\`area_m2\`).
           - **Sub-Second SQL Queries via HTTP Range Requests:** Direct selective querying with DuckDB without downloading the entire dataset.
 
           ### Querying Multiple Countries with DuckDB

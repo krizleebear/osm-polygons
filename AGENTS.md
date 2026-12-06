@@ -16,7 +16,7 @@ Guidelines and invariants for `osm-polygons`. Detailed runbooks live in `.agents
    - Partition `simplify` matrix jobs by continent / heavy regions (`africa`, `asia`, `france`, `germany`, `great_britain`, `ireland`, `europe_rest`, `australia_oceania`, `central_america`, `north_america`, `south_america`, `canada`, `us`, `russia`) to prevent runner timeouts.
 4. **2 GiB GitHub Release Limit & Partitioning:**
    - GitHub Releases enforce a hard 2 GiB limit per asset; keep heavy regions (e.g. `russia`) partitioned into separate Parquet datasets (`admin-polygons-russia.parquet`).
-   - Integrated `release` stage (`v3.8.$(Date:yyyyMMdd)$(Rev:.r)`) and standalone `polygon-release-pipeline.yml` generate `index.json` from `scripts/countries.json`.
+   - Integrated `release` stage (`v4.0.$(Date:yyyyMMdd)$(Rev:.r)`) generates `index.json` from `scripts/countries.json` and splits companion layers into `$(RELEASE_TAG)-layers`.
 
 ---
 
