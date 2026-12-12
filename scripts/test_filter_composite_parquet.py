@@ -44,6 +44,15 @@ class TestFilterCompositeParquetUnit(unittest.TestCase):
         self.assertIn("admin_level = 2 OR ST_Intersects", pred_admin)
         self.assertIn("ST_PointOnSurface(geom)", pred_admin)
 
+        pred_iso2 = filter_composite_parquet.build_filter_predicate(
+            "MF",
+            {"country_code", "admin_level", "iso3166_2", "geom"},
+            '{"type":"Polygon","coordinates":[]}',
+        )
+        self.assertIn("admin_level = 2", pred_iso2)
+        self.assertIn("split_part(COALESCE(iso3166_2, ''), '-', 2)", pred_iso2)
+        self.assertIn("= 'MF'", pred_iso2)
+
         pred_fac = filter_composite_parquet.build_filter_predicate(
             "AI", {"country_code", "feature_class", "geom"}, '{"type":"Polygon","coordinates":[]}'
         )
@@ -183,6 +192,46 @@ class TestFilterCompositeParquetDuckDB(unittest.TestCase):
                 f"SELECT name FROM read_parquet('{places_pq}');"
             )
             self.assertEqual(rows, [{"name": "Philipsburg"}])
+
+    def test_preserves_non_l2_territory_with_matching_iso3166_2_and_maritime_point_on_surface(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            pq_path = os.path.join(tmpdir, "MF_saint-martin.admin-polygons.parquet")
+            # MF polygon in composite-extracts.json covers roughly [-63.16, 18.053]..[-62.98, 18.14].
+            # relation/1891583 (Saint-Martin, L3, iso3166_2='FR-MF') includes territorial waters,
+            # placing ST_PointOnSurface(geom) in the sea west of -63.16 (e.g. -63.25, 18.04).
+            self._exec(
+                f"""
+                LOAD spatial;
+                COPY (
+                    SELECT * FROM (VALUES
+                        ('central-america', 'MF', 3::TINYINT, 'FR-MF', 'Saint-Martin',
+                         ST_GeomFromText('POLYGON((-63.35 18.00, -63.20 18.00, -63.20 18.15, -63.35 18.15, -63.35 18.00))')),
+                        ('central-america', 'MF', 7::TINYINT, NULL, 'Île Tintamarre',
+                         ST_GeomFromText('POLYGON((-62.99 18.11, -62.98 18.11, -62.98 18.12, -62.99 18.12, -62.99 18.11))')),
+                        ('central-america', 'MF', 6::TINYINT, NULL, 'Îles de Saint-Martin / Sint Maarten-eilanden',
+                         ST_GeomFromText('POLYGON((-63.12 18.00, -63.00 18.00, -63.00 18.04, -63.12 18.04, -63.12 18.00))')),
+                        ('central-america', 'SX', 3::TINYINT, 'NL-SX', 'Sint Maarten',
+                         ST_GeomFromText('POLYGON((-63.20 17.90, -63.00 17.90, -63.00 17.96, -63.20 17.96, -63.20 17.90))'))
+                    ) AS t(continent, country_code, admin_level, iso3166_2, name, geom)
+                ) TO '{pq_path}' (FORMAT PARQUET, COMPRESSION ZSTD);
+                """
+            )
+
+            rc = filter_composite_parquet.main(
+                ["--country-code", "MF", "--parquet", pq_path, "--config", CONFIG_PATH]
+            )
+            self.assertEqual(rc, 0)
+
+            rows = self._query_json(
+                f"SELECT country_code, admin_level, name FROM read_parquet('{pq_path}') ORDER BY admin_level, name;"
+            )
+            self.assertEqual(
+                rows,
+                [
+                    {"country_code": "MF", "admin_level": 3, "name": "Saint-Martin"},
+                    {"country_code": "MF", "admin_level": 7, "name": "Île Tintamarre"},
+                ],
+            )
 
 
 if __name__ == "__main__":

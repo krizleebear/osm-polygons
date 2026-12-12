@@ -85,8 +85,15 @@ def build_filter_predicate(country_code: str, columns: set[str], extract_geojson
     geo_expr = f"ST_GeomFromGeoJSON({sql_quote(extract_geojson)})"
     if "geom" in columns:
         pt_expr = "ST_PointOnSurface(geom)"
+        exemptions = []
         if "admin_level" in columns:
-            spatial_pred = f"(admin_level = 2 OR ST_Intersects({geo_expr}, {pt_expr}))"
+            exemptions.append("admin_level = 2")
+        if "iso3166_2" in columns:
+            exemptions.append(
+                f"UPPER(split_part(COALESCE(iso3166_2, ''), '-', 2)) = {sql_quote(country_code)}"
+            )
+        if exemptions:
+            spatial_pred = f"({' OR '.join(exemptions)} OR ST_Intersects({geo_expr}, {pt_expr}))"
         else:
             spatial_pred = f"ST_Intersects({geo_expr}, {pt_expr})"
     elif "lon" in columns and "lat" in columns:
