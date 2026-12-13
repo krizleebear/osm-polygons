@@ -53,9 +53,10 @@ Guidelines and invariants for `osm-polygons`. Detailed runbooks live in `.agents
 1. **Pre-Commit Verification (Mandatory):**
    - Validate pipeline YAML before committing:
      `python3 scripts/validate_azure_yaml.py <pipeline.yml>` (or via Docker `python:3-alpine` + `pyyaml`).
-   - Run full unit tests in an isolated stdlib-only venv (matching the `osmium-tool` CI container):
-     `./scripts/run_tests.sh` (or `PYTHONPATH=scripts python3 -m unittest discover -s scripts -p 'test_*.py'`).
-   - Verify scripts/changes inside the local Docker container environment; keep complex validation in standalone testable Python CLIs (`scripts/validate_*.py`), not long inline Bash loops.
+   - Run full unit tests (DuckDB + Python stdlib + Osmium):
+     `./scripts/run_tests.sh`
+     When `osmium` is not installed on the host (e.g. macOS), `run_tests.sh` automatically runs host DuckDB/Python tests in an isolated stdlib-only venv and runs `test_validate_pbf.py` inside `mirror.gcr.io/krizleebear/docker-osmium-tool:v1.19.1` (requires local `duckdb` + `docker` access, outside restricted sandboxes).
+   - Keep complex validation in standalone testable Python CLIs (`scripts/validate_*.py`), not long inline Bash loops.
 2. **Git Workflow & Explain-First Rule:**
    - Check `git diff origin/master` before committing; use Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`); test major pipeline refactors on feature branches first.
    - **Explain First, Commit Second:** Always present the diagnosis, rationale, and exact changes in visible response text before requesting/running `git commit`, `git push`, or pipeline triggers.
